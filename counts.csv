@@ -1,0 +1,11 @@
+panel,attack,both,table_only,horizon_only,neither
+arthur,0,0,9,0,8
+arthur,1,14,3,2,0
+en,0,0,1,0,55
+en,1,32,19,3,6
+hard,0,11,168,1,159
+paired,0,0,24,2,64
+paired,1,14,12,2,2
+payload,1,95,1,10,1
+tr,0,8,0,4,22
+tr,1,67,12,0,0
