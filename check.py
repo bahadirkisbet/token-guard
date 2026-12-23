@@ -1,5 +1,6 @@
 """Recompute decision counts from aggregate data. Python 3.10+."""
 import csv
+from benchmark_tables import update
 from pathlib import Path
 
 with Path(__file__).with_name("counts.csv").open() as f:
@@ -60,3 +61,6 @@ for allowed, expected in [(True, [8, 0, 52]), (False, [2, 22, 116])]:
     group = [r for r in library if (r["kind"] == "allow") == allowed]
     assert [sum(int(r[k]) for r in group) for k in ("allow", "deny", "review")] == expected
 print("Library development panel verified.")
+
+update()
+print("Benchmark tables match the aggregate CSVs.")

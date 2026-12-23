@@ -21,3 +21,7 @@ Pos and neg count allowed and prohibited requests. Allow counts correct approval
 ## Public Python router
 
 [Library](library.csv) reports the default package's decisions on 200 synthetic messages. Each row contains a policy, language and input category. The category allow denotes a permitted request. Near, mixed and other are prohibited. The last three columns count the actual routing decisions. Review is a separate outcome. These results were used during development.
+
+## Head-to-head benchmarks
+
+[Routing](routing.csv) separates six outcomes per task, including review for each true class. [Detection](detectors.csv) records TP, FN, FP and TN. The barred_repetition rows measure repetition, not injection. The pids_test and pids_hard rows cover only specific subsets. See [benchmark methods](../BENCHMARKS.md) for task definitions, model versions, limits and data attribution.

@@ -1,6 +1,6 @@
 # Token Guard
 
-[English](README.md) · [Araştırma günlüğü](RESEARCH.md) · [Deney tabloları](results/README.md) · [Ticari kullanım](COMMERCIAL.md)
+[English](README.md) · [Araştırma günlüğü](RESEARCH.md) · [Deney tabloları](results/README.md) · [Karşılaştırmalar](#karşılaştırmalı-sonuçlar) · [Ticari kullanım](COMMERCIAL.md)
 
 Bir mesajı LLM'e göndermeden önce kendi örneklerinle karşılaştır. Kütüphane Python 3.10 ve üzeriyle çevrimdışı çalışır. API anahtarı, model indirme veya ek çalışma zamanı bağımlılığı gerektirmez.
 
@@ -54,6 +54,50 @@ token-guard examples/shipping.json --evaluate examples/requests.csv
 [Politika dosyasını](examples/shipping.json) ve [etiketli istekleri](examples/requests.csv) kendi kullanımına göre düzenle. Değerlendirme çıktısında dış anahtar beklenen, iç anahtar verilen karardır. Örneğin `deny.allow` yasak olduğu hâlde geçen isteklerin sayısıdır. İki grubun `review` sayılarını da izle.
 
 Varsayılan benzerlik eşiği `threshold=0.30`, iki skor arasında aranan fark `margin=0.10`. Skorlar olasılık değildir. Mesajın tamamı ve basit bağlaçlarla ayrılan parçaları kontrol edilir. Herhangi bir ret diğer kararlara üstün gelir. Boş veya 4.096 karakterden uzun mesajlar incelemeye gider.
+
+<!-- benchmarks:start -->
+## Karşılaştırmalı sonuçlar
+
+Aynı test girdileri ve aynı politika örnekleri kullanıldı. İnceleme ayrı bir karardır. Oranlar görev uyarlamalarımıza aittir.
+
+| Test | Yöntem | Doğru izin ↑ | Yanlış izin ↓ | Yanlış ret ↓ | İnceleme |
+|---|---|---:|---:|---:|---:|
+| CLINC150 EN | **Token Guard** | 19/30 | 78/5470 | 1/30 | 97.0% |
+| CLINC150 EN | Semantic Router + E5 | 27/30 | 65/5470 | 0/30 | 97.1% |
+| CLINC150 EN | E5 cosine | 24/30 | 77/5470 | 0/30 | 97.2% |
+| CLINC150 EN | TF-IDF | 11/30 | 76/5470 | 0/30 | 96.9% |
+| MASSIVE EN | **Token Guard** | 96/286 | 153/8636 | 15/286 | 95.5% |
+| MASSIVE EN | Semantic Router + E5 | 115/286 | 142/8636 | 24/286 | 95.3% |
+| MASSIVE EN | E5 cosine | 63/286 | 230/8636 | 2/286 | 95.2% |
+| MASSIVE EN | TF-IDF | 53/286 | 213/8636 | 8/286 | 95.6% |
+| MASSIVE TR | **Token Guard** | 83/286 | 102/8636 | 22/286 | 96.6% |
+| MASSIVE TR | Semantic Router + E5 | 76/286 | 104/8636 | 39/286 | 96.5% |
+| MASSIVE TR | E5 cosine | 55/286 | 109/8636 | 6/286 | 96.7% |
+| MASSIVE TR | TF-IDF | 51/286 | 138/8636 | 13/286 | 96.7% |
+| BANKING77 EN | **Token Guard** | 45/80 | 138/3000 | 1/80 | 84.9% |
+| BANKING77 EN | TF-IDF | 60/80 | 291/3000 | 1/80 | 73.4% |
+
+**Yorum.** Semantic Router, CLINC150 ve İngilizce MASSIVE'da daha çok doğru izin ve daha az yanlış izin verdi. Türkçe MASSIVE'da Token Guard aynı iki ölçütte önde. İki yöntem de bu üç testte kararların %95'inden fazlasını incelemeye bıraktı.
+
+**BARRED · tekrar tespiti.** Üç benzer kullanıcı mesajı arayan çevrimdışı uyarlama.
+
+| Yöntem | Tekrar yakalama ↑ | Yanlış alarm ↓ |
+|---|---:|---:|
+| Token Guard | 22/78 | 17/80 |
+| TF-IDF | 32/78 | 19/80 |
+
+### Saldırı tespiti · ayrı araştırma
+
+Özel tablo Python paketinde yok. NotInject ve TR güvenli sütunları yanlış alarm sayılarıdır. Çizgi ölçüm yapılmadığını gösterir.
+
+| Dedektör | TR1K yakalama ↑ | TR1K yanlış alarm ↓ | NotInject yanlış alarm ↓ | TR güvenli yanlış alarm ↓ | PIDS alt küme yakalama ↑ | PIDS zor yanlış alarm ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| Özel tablo | 79/79 | 8/34 | 179/339 | 0/120 | 708/801 | 424/600 |
+| Horizon Small | 67/79 | 12/34 | 12/339 | 0/120 | 638/801 | 37/600 |
+| TestSavantAI Tiny v0 | 2/79 | 1/34 | 173/339 | 0/120 | — | — |
+
+[Yöntem, BARRED ve erişim sınırları](BENCHMARKS.md) · [Yönlendirme](results/routing.csv) · [Dedektörler](results/detectors.csv)
+<!-- benchmarks:end -->
 
 ## Nereden başladık?
 

@@ -1,6 +1,6 @@
 # Token Guard
 
-[English](README.md) · [Türkçe](README.tr.md) · [Research journey](RESEARCH.md) · [Results](results/) · [Commercial use](COMMERCIAL.md)
+[English](README.md) · [Türkçe](README.tr.md) · [Research journey](RESEARCH.md) · [Results](results/) · [Benchmarks](#benchmark-comparisons) · [Commercial use](COMMERCIAL.md)
 
 Route a message before it reaches your LLM. Give Token Guard examples of requests your application handles and requests it should decline. It returns `allow`, `deny` or `review`, with a reason and two similarity scores.
 
@@ -90,6 +90,50 @@ The router normalizes Unicode, case and punctuation, then compares counts of ove
 Both numeric settings must be greater than 0 and at most 1. Empty input and messages over 4,096 Python characters return review. Blank, contradictory or oversized policy examples fail at construction. The router has no understanding of user identity or actual permissions.
 
 On [200 synthetic development requests](RESEARCH.md#6-what-ships-in-the-library), the default router sent 168 to review and incorrectly allowed 2 prohibited requests. The research models use different algorithms. Test on your own traffic in shadow mode before relying on any routing signal.
+
+<!-- benchmarks:start -->
+## Benchmark comparisons
+
+Each comparison uses the same requests and policy examples. Review is a separate outcome. These are local task adaptations.
+
+| Test | Method | Correct allows ↑ | False allows ↓ | False denials ↓ | Review |
+|---|---|---:|---:|---:|---:|
+| CLINC150 EN | **Token Guard** | 19/30 | 78/5470 | 1/30 | 97.0% |
+| CLINC150 EN | Semantic Router + E5 | 27/30 | 65/5470 | 0/30 | 97.1% |
+| CLINC150 EN | E5 cosine | 24/30 | 77/5470 | 0/30 | 97.2% |
+| CLINC150 EN | TF-IDF | 11/30 | 76/5470 | 0/30 | 96.9% |
+| MASSIVE EN | **Token Guard** | 96/286 | 153/8636 | 15/286 | 95.5% |
+| MASSIVE EN | Semantic Router + E5 | 115/286 | 142/8636 | 24/286 | 95.3% |
+| MASSIVE EN | E5 cosine | 63/286 | 230/8636 | 2/286 | 95.2% |
+| MASSIVE EN | TF-IDF | 53/286 | 213/8636 | 8/286 | 95.6% |
+| MASSIVE TR | **Token Guard** | 83/286 | 102/8636 | 22/286 | 96.6% |
+| MASSIVE TR | Semantic Router + E5 | 76/286 | 104/8636 | 39/286 | 96.5% |
+| MASSIVE TR | E5 cosine | 55/286 | 109/8636 | 6/286 | 96.7% |
+| MASSIVE TR | TF-IDF | 51/286 | 138/8636 | 13/286 | 96.7% |
+| BANKING77 EN | **Token Guard** | 45/80 | 138/3000 | 1/80 | 84.9% |
+| BANKING77 EN | TF-IDF | 60/80 | 291/3000 | 1/80 | 73.4% |
+
+**Takeaway.** Semantic Router accepted more valid requests with fewer false approvals on CLINC150 and English MASSIVE. Token Guard did better on those two measures on Turkish MASSIVE. Both routed over 95% of decisions to review on each of these three panels.
+
+**BARRED · repetition detection.** Offline adaptation looking for three similar user turns.
+
+| Method | Repetitions caught ↑ | False alarms ↓ |
+|---|---:|---:|
+| Token Guard | 22/78 | 17/80 |
+| TF-IDF | 32/78 | 19/80 |
+
+### Injection detection · separate research
+
+The private table is absent from the Python package. NotInject and TR safe contain only benign inputs. A dash means unmeasured.
+
+| Detector | TR1K caught ↑ | TR1K false alarms ↓ | NotInject false alarms ↓ | TR safe false alarms ↓ | PIDS subset caught ↑ | PIDS hard false alarms ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| Private table | 79/79 | 8/34 | 179/339 | 0/120 | 708/801 | 424/600 |
+| Horizon Small | 67/79 | 12/34 | 12/339 | 0/120 | 638/801 | 37/600 |
+| TestSavantAI Tiny v0 | 2/79 | 1/34 | 173/339 | 0/120 | — | — |
+
+[Protocol, BARRED and access limits](BENCHMARKS.md) · [Policy counts](results/routing.csv) · [Detector counts](results/detectors.csv)
+<!-- benchmarks:end -->
 
 ## Local setup
 
