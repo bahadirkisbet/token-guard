@@ -4,7 +4,7 @@ Each study uses its own training and calibration design. Avoid comparing rows ac
 
 ## Injection studies
 
-In [context](context.csv) and [disagreement](disagreement.csv), positives are attacks. TP, FP, TN and FN are counts. Panel identifiers match the [main README](../README.md). Total rows sum the six panels. The disagreement classifier is called judge. Add preserves Horizon flags and adds selected table-only flags. The context variants use token features, unordered or directed token pairs, negation scope, speaker cues, combined features or byte n-grams.
+In [context](context.csv) and [disagreement](disagreement.csv), positives are attacks. TP, FP, TN and FN are counts. Panel identifiers match the [research guide](../RESEARCH.md). Total rows sum the six panels. The disagreement classifier is called judge. Add preserves Horizon flags and adds selected table-only flags. The context variants use token features, unordered or directed token pairs, negation scope, speaker cues, combined features or byte n-grams.
 
 ## Permission lists
 
@@ -17,3 +17,7 @@ In [context](context.csv) and [disagreement](disagreement.csv), positives are at
 Description, one and five use a policy statement or one or five examples. Combined takes the maximum similarity across a statement and five examples. Contrast subtracts the best similarity to five prohibited examples. Clauses requires both the full request and each segment split on punctuation or conjunctions to pass. The contrast threshold also applies to clauses. Thresholds target at most 1% false approvals per MASSIVE development task. Shipping uses the median of these three thresholds within each language and method.
 
 Pos and neg count allowed and prohibited requests. Allow counts correct approvals. FP counts false approvals, broken down into near-topic prohibited requests, mixed requests and other requests. A zero observed count does not guarantee zero risk.
+
+## Public Python router
+
+[Library](library.csv) reports the default package's decisions on 200 synthetic messages. Each row contains a policy, language and input category. The category allow denotes a permitted request. Near, mixed and other are prohibited. The last three columns count the actual routing decisions. Review is a separate outcome. These results were used during development.

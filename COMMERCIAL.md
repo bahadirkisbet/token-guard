@@ -6,4 +6,4 @@ For commercial uses outside those permissions, obtain a separate paid license fr
 
 Pricing, deployment scope, redistribution, support and duration are agreed separately in writing. A request, download or fork does not grant a commercial license.
 
-The offer covers only rights the maintainer controls. Third-party software, datasets and model weights remain subject to their own terms. No exclusive rights over facts, ideas or independently implemented methods are asserted. This repository contains aggregate results and verification code. Access to any unpublished detector or pipeline requires a separate agreement.
+The offer covers only rights the maintainer controls. Third-party software, datasets and model weights remain subject to their own terms. No exclusive rights over facts, ideas or independently implemented methods are asserted. This repository includes a local Python router, examples, aggregate research results and verification code. Access to any unpublished detector or pipeline requires a separate agreement.

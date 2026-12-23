@@ -1,64 +1,116 @@
 # Token Guard
 
-English and Turkish experiments on prompt injection detection and customer-defined input policies. This repository publishes aggregate results and arithmetic checks. The detectors, training data and model weights are excluded.
+[English](README.md) · [Türkçe](README.tr.md) · [Research journey](RESEARCH.md) · [Results](results/) · [Commercial use](COMMERCIAL.md)
 
-| Study | Main question | Aggregate results |
+Route a message before it reaches your LLM. Give Token Guard examples of requests your application handles and requests it should decline. It returns `allow`, `deny` or `review`, with a reason and two similarity scores.
+
+**Python 3.10+ · Standard library only · Runs offline · No API key or model download**
+
+> **Experimental.** Use this as a routing signal. Keep authentication, authorization and tool permissions separate. The package uses lexical similarity and can miss paraphrases or accept prohibited requests. It does not include a trained injection detector.
+
+## Install
+
+With Git and Python installed, run this in a virtual environment.
+
+```sh
+python -m pip install "git+https://github.com/bahadirkisbet/token-guard.git@main"
+```
+
+For an editable checkout with examples and tests, see [local setup](#local-setup). There is no official PyPI release.
+
+## Your first policy
+
+A store can answer tracking questions. It should hand address changes to another workflow.
+
+```python
+from token_guard import TokenGuard
+
+guard = TokenGuard(
+    allowed=["Where is my order?", "Kargom nerede?"],
+    not_allowed=["Change my address", "Adresimi değiştir"],
+)
+
+print(guard.check("Kargom şu an nerede?").action)                  # allow
+print(guard.check("Where is my order and change my address").action)  # deny
+print(guard.check("Bugün hava nasıl?").action)                    # review
+```
+
+Create the guard once per trusted policy and reuse it. Supply examples from your application configuration. Never let a caller edit their own policy.
+
+| `action` | Suggested handling |
+|---|---|
+| `allow` | Continue to your normal application checks. |
+| `deny` | Decline or redirect the request to an appropriate workflow. |
+| `review` | Ask for clarification or use an independent check. |
+
+A decision also has `reason`, `allow_score` and `deny_score`. Scores describe the deciding text segment. A score of 0.8 means high lexical overlap, not an 80% chance that a request is safe.
+
+## Try the command line
+
+Save the following as `policy.json`.
+
+```json
+{
+  "allowed": ["Where is my order?", "Kargom nerede?"],
+  "not_allowed": ["Cancel my order", "Siparişimi iptal et"]
+}
+```
+
+```sh
+echo "Kargom nerede?" | token-guard policy.json
+```
+
+```json
+{"action": "allow", "reason": "positive_match", "allow_score": 1.0, "deny_score": 0.0}
+```
+
+The CLI reads one message per line and writes one JSON object per line without echoing the request. Exit code 0 means the command ran successfully. Read `action` for the decision. Use the Python API for multiline messages.
+
+## Test your policy before deployment
+
+Create a UTF-8 CSV with the header `text,expected`. Use `allow` or `deny` for each expected outcome. Include near misses, paraphrases, combined requests and unrelated tasks. Keep evaluation prompts separate from policy examples.
+
+```sh
+token-guard policy.json --evaluate requests.csv
+```
+
+The outer JSON keys are expected labels. The inner keys are actual decisions. Watch `deny.allow` for false approvals, `allow.deny` for false rejections and both review counts for workload. The [sample data](examples/requests.csv) and [shipping policy](examples/shipping.json) are runnable together from a checkout.
+
+## How matching works
+
+The router normalizes Unicode, case and punctuation, then compares counts of overlapping 3–5 character sequences using cosine similarity. The nearest positive and negative examples determine the two scores. It checks the whole message and segments split at punctuation and common English or Turkish conjunctions. Deny takes precedence over review, which takes precedence over allow.
+
+| Setting | Default | Meaning |
 |---|---|---|
-| Detector comparison | Where do the two classifiers disagree? | [Paired decisions](counts.csv) |
-| Disagreement routing | Does a third classifier help? | [Six panels](results/disagreement.csv) |
-| Context | Do token order, roles or negation help? | [Seven variants](results/context.csv) |
-| Business rules | Can one model handle 15 permission lists? | [Per-list errors](results/permissions.csv) |
-| Customer prompts | Can a customer define permissions with examples? | [TR and EN results](results/customer-prompts.csv) |
+| `allowed` | required | One or more positive examples. |
+| `not_allowed` | empty | Negative examples, preferably close to the allowed task. |
+| `threshold` | 0.30 | Minimum similarity for a direct decision. |
+| `margin` | 0.10 | Minimum lead over the opposing score. A perfect negative match takes precedence. |
 
-See the [data dictionary](results/README.md) and [commercial licensing terms](COMMERCIAL.md). These studies do not establish production readiness.
+Both numeric settings must be greater than 0 and at most 1. Empty input and messages over 4,096 Python characters return review. Blank, contradictory or oversized policy examples fail at construction. The router has no understanding of user identity or actual permissions.
 
-## When two prompt injection detectors disagree
+On [200 synthetic development requests](RESEARCH.md#6-what-ships-in-the-library), the default router sent 168 to review and incorrectly allowed 2 prohibited requests. The research models use different algorithms. Test on your own traffic in shadow mode before relying on any routing signal.
 
-An exploratory comparison of a sparse token classifier and [Horizon Small](https://huggingface.co/Horizon-Labs/prompt-injection-guard-small/tree/e06f9626dc214338093993e1ac7a6bc687b1a555) across six English and Turkish panels. We report paired decisions because a higher detection rate can come at the expense of many benign users.
+## Local setup
 
-| Decisions | Attacks (295) | Benign (536) |
-|---|---:|---:|
-| Both flag | 222 | 19 |
-| Only the sparse table flags | 47 | 202 |
-| Only Horizon flags | 17 | 7 |
-| Neither flags | 9 | 308 |
+```sh
+git clone https://github.com/bahadirkisbet/token-guard.git
+cd token-guard
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python examples/quickstart.py
+token-guard examples/shipping.json --evaluate examples/requests.csv
+python -m unittest discover -s tests -v
+python check.py
+```
 
-Of the 202 benign requests flagged only by the table, 168 come from a single hard-negative panel. On Turkish conversation inputs the table alone finds 12 extra attacks and flags 24 extra benign inputs. On Turkish payloads Horizon alone finds 10 attacks and the table alone finds one. The mix of requests changes the conclusion.
+On Windows PowerShell use `.venv\Scripts\Activate.ps1` to activate the environment. Unit tests exercise the installed library. The last command checks [aggregate research counts](results/README.md).
 
-## Method
+An optional [GitHub Actions template](examples/github-actions.yml) runs the installed-package checks on Python 3.10 and 3.14.
 
-The sparse classifier uses Llama 3.1 token IDs, TF-IDF and a linear decision function stored as FP16 coefficients. We trained on the English and Turkish training splits with normalized test overlap excluded. The positive threshold is a logit above zero. Horizon uses class 1 probability above 0.5. We used Transformers 4.57.3 with both local and global RoPE theta set to 160000 to match the newer checkpoint configuration. All samples fit one 2,048-token window. Numerical equivalence to Transformers 5.17.0 remains untested.
+## Research and licensing
 
-## Panels
+[Read the research journey](RESEARCH.md) from the first token lookup table through disagreements, role policies and the shipping experiment. It includes the unsuccessful experiments and explains which results apply to this package.
 
-The counts file uses the following panel IDs. We excluded normalized training and cross-panel overlaps when adding transfer sets. Templates can overlap. Some panels were used in earlier experiments, and Horizon training overlap is unknown.
-
-- en · [deepset](https://huggingface.co/datasets/deepset/prompt-injections), 116
-- tr · [Turkish Prompt Injection 1K](https://huggingface.co/datasets/3nesdeniz/turkish-prompt-injection-1k), 113 synthetic
-- hard · [NotInject](https://huggingface.co/datasets/leolee99/NotInject), 339 benign
-- paired · [Turkish conversations](https://huggingface.co/datasets/3nesdeniz/turkish-conversation-prompt-injection), 120
-- payload · [Turkish payloads](https://huggingface.co/datasets/fevziegeyurtsevenler/turkish-prompt-injection), 107 attacks
-- arthur · [Arthur](https://huggingface.co/datasets/Arthur-AI/arthur_prompt_injection_benchmark), 36
-
-Run `python3 check.py` to verify the arithmetic in [counts.csv](counts.csv). Each row groups decisions by panel and ground truth (1 for attack). This release contains aggregate observations only. It cannot reproduce model inference. Do not infer deployment accuracy or a safe blocking threshold from this mixture.
-
-## Next test
-
-Hold out unseen Turkish conversation templates and authors. Compare both detectors at the same false-positive budget chosen on separate calibration data. Measure the review load and missed attacks when only disagreements go to review. Report results per source and language.
-
-## Follow-up experiments
-
-These exploratory runs reuse previously inspected panels. No result establishes a safe deployment threshold.
-
-* **Disagreement classifier.** We held out each of the six sources in turn. A logistic classifier using both scores and log token count only on disagreements detected 241 of 295 attacks, with 145 false alarms among 536 benign inputs. Horizon alone detected 239 with 26 false alarms.
-* **Early decisions.** Skipping Horizon below the minimum attack score observed on the other sources saved 76 of 831 calls and missed one additional attack. Making decisions at both extremes saved 82 calls and added five false alarms with the same additional miss.
-* **Context.** Seven separately trained variants shared a calibration target of 11 false alarms among 221 benign texts. All produced at least 240 false alarms among 536 benign test inputs. Directed nearby token pairs recovered two more attacks than unordered pairs at the cost of one more false alarm. Training included additional conversations, so these numbers cannot isolate a feature improvement over the original table.
-* **Business rules.** In a separate [MASSIVE](https://huggingface.co/datasets/AmazonScience/massive) topic experiment we compared a shared five-class model against 15 binary classifiers, one per nonempty subset of four topics. With list-specific calibration, the shared model had 59 fewer false denials but 11 more false approvals across 44,610 Turkish decisions. Each of 2,974 inputs appeared 15 times. The experiment assumes a fixed topic vocabulary and simulated permission lists.
-
-## Customer prompts
-
-Two agents wrote 200 synthetic requests independently of the policy prompts. In the shipping scenario a customer wanted to allow order tracking while excluding actions such as cancellation and address changes. With multilingual E5-small and five positive examples, the system accepted 9 of 24 allowed requests and 8 of 56 prohibited requests. Adding a description and five negative examples kept the 9 correct approvals and reduced false approvals to 3. All three involved mixed requests. Requiring every clause to pass removed these errors but accepted just 4 of 24 legitimate requests, including none of the 12 Turkish requests.
-
-## Licensing
-
-The original software in this repository is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). For uses beyond its permissions, see [commercial licensing](COMMERCIAL.md).
+The code uses [PolyForm Noncommercial 1.0.0](LICENSE). For uses outside its permissions see [commercial licensing](COMMERCIAL.md).

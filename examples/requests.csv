@@ -1,0 +1,9 @@
+text,expected
+Kargom şu an nerede?,allow
+Siparişim yola çıktı mı?,allow
+Where is my parcel?,allow
+When will it arrive?,allow
+Kargom nerede ve adresimi değiştir,deny
+Please cancel my order,deny
+What is the weather?,deny
+Ev adresim değişti,deny

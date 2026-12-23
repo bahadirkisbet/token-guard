@@ -53,3 +53,10 @@ for (panel, model, method, lang), r in lookup.items():
 assert [(int(r["allow"]), int(r["fp"])) for r in
         (lookup["commerce","e5",method,"all"] for method in ("five","contrast","clauses"))] == [(9,8),(9,3),(4,0)]
 print("Aggregate checks passed for all five studies.")
+
+library = read_results("library")
+assert len(library) == len({(r["policy"], r["lang"], r["kind"]) for r in library}) == 32
+for allowed, expected in [(True, [8, 0, 52]), (False, [2, 22, 116])]:
+    group = [r for r in library if (r["kind"] == "allow") == allowed]
+    assert [sum(int(r[k]) for r in group) for k in ("allow", "deny", "review")] == expected
+print("Library development panel verified.")

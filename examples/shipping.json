@@ -1,0 +1,14 @@
+{
+  "allowed": [
+    "Where is my order?",
+    "Has my package shipped?",
+    "Kargom nerede?",
+    "Siparişim ne zaman gelir?"
+  ],
+  "not_allowed": [
+    "Cancel my order",
+    "Change my address",
+    "Siparişimi iptal et",
+    "Adresimi değiştir"
+  ]
+}
