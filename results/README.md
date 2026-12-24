@@ -25,3 +25,24 @@ Pos and neg count allowed and prohibited requests. Allow counts correct approval
 ## Head-to-head benchmarks
 
 [Routing](routing.csv) separates six outcomes per task, including review for each true class. [Detection](detectors.csv) records TP, FN, FP and TN. The barred_repetition rows measure repetition, not injection. The pids_test and pids_hard rows cover only specific subsets. See [benchmark methods](../BENCHMARKS.md) for task definitions, model versions, limits and data attribution.
+
+## Selective routing paper
+
+[English report](../PAPER.md) · [Türkçe rapor](../PAPER.tr.md) · [CSV directory](paper/)
+
+Study numbers mark successive experiments. Earlier policy panels count reviews. The last two studies measure binary scope decisions. Run `python3 check.py` to check key aggregates. Do not add rows for pooled languages to their component rows.
+
+| Files | Unit and fields |
+|---|---|
+| [v86-matched](paper/v86-matched.csv) | One task per selection. Seed −1 is a control. Sum tasks by dataset and seed before comparing Token Guard (tg) and Semantic Router (sr). |
+| [v98-means](paper/v98-means.csv) | Mean policy outcomes over selections. Shared skips count messages where every policy skipped E5. |
+| [v99-summary](paper/v99-summary.csv) | Static embedding alternatives. Budget 0 targets zero lost direct decisions on development data. |
+| [v100-summary](paper/v100-summary.csv), [combinations](paper/v100-combine.csv), [wider panel](paper/v100-wide.csv) | Messages skipped or stopped early, changed messages and lost correct policy decisions (lost_tp, lost_tn). The counts-plus-pairs model is both. Consensus with static vectors is tiny_confirm in combinations and agreement at margin 0 in the wider panel. |
+| [v100-cpu](paper/v100-cpu.csv) | Compare both with e5 within the same panel. In confirmed, both includes the static check. |
+| [routes](paper/routes.csv) | Teacher, budget including calibration, language pool (pair or multi), selection, student and test language. Positive counts teacher approvals. Full errors count disagreements if forced to predict on every input. Teacher and final errors use scenario labels. |
+| [times](paper/times.csv) | Milliseconds on the paired CPU subset. Drift compares teacher devices. Changed compares the two CPU paths. |
+| [strict](paper/strict.csv), [stability](paper/stability.csv) | Language-specific cutoffs. Strict uses seed 0. Stability compares a single token model with five refits across seeds 3–10. |
+| [drift](paper/drift.csv) | Policy update. Added counts old approvals retained on changed requests. It is not the net error increase. |
+| [outside](paper/outside.csv), [novelty](paper/novelty.csv) | English domain transfer and static similarity filtering. Threshold −1 disables the filter. |
+
+For routes and stability, sum accept and deny for coverage counts. Sum wrong_accept and wrong_deny for disagreements with the original router. Divide disagreements by automatic decisions to obtain selective error. A zero denominator means the rate is undefined. Teacher IDs mini, lm and rule correspond to E5-3, SmolLM2 and the keyword system.

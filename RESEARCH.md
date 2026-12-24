@@ -1,6 +1,6 @@
 # From token scores to customer-defined policies
 
-[Use the Python package](README.md) · [Türkçe özet](README.tr.md) · [Data dictionary](results/README.md)
+[Use the Python package](README.md) · [Türkçe özet](README.tr.md) · [Data dictionary](results/README.md) · [Selective routing paper](PAPER.md)
 
 We began by asking how little computation was needed to detect prompt injection. The hardest cases led us toward a smaller question that a developer can test locally. Which requests resemble a customer's own examples closely enough to route, and which ones deserve a second look?
 

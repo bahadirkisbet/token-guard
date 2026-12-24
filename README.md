@@ -1,12 +1,14 @@
 # Token Guard
 
-[English](README.md) · [Türkçe](README.tr.md) · [Research journey](RESEARCH.md) · [Results](results/) · [Benchmarks](#benchmark-comparisons) · [Commercial use](COMMERCIAL.md)
+[English](README.md) · [Türkçe](README.tr.md) · [Research journey](RESEARCH.md) · [Results](results/) · [Benchmarks](#benchmark-comparisons) · [Commercial use](COMMERCIAL.md) · [Research paper](PAPER.md)
 
 Route a message before it reaches your LLM. Give Token Guard examples of requests your application handles and requests it should decline. It returns `allow`, `deny` or `review`, with a reason and two similarity scores.
 
 **Python 3.10+ · Standard library only · Runs offline · No API key or model download**
 
 > **Experimental.** Use this as a routing signal. Keep authentication, authorization and tool permissions separate. The package uses lexical similarity and can miss paraphrases or accept prohibited requests. It does not include a trained injection detector.
+
+[When can a small model skip a guardrail call?](PAPER.md) Our offline study follows five routers through a policy change, a language comparison and CPU tests. The acceleration prototypes are separate from this package.
 
 ## Install
 

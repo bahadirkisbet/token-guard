@@ -1,10 +1,12 @@
 # Token Guard
 
-[English](README.md) · [Araştırma günlüğü](RESEARCH.md) · [Deney tabloları](results/README.md) · [Karşılaştırmalar](#karşılaştırmalı-sonuçlar) · [Ticari kullanım](COMMERCIAL.md)
+[English](README.md) · [Araştırma günlüğü](RESEARCH.md) · [Deney tabloları](results/README.md) · [Karşılaştırmalar](#karşılaştırmalı-sonuçlar) · [Ticari kullanım](COMMERCIAL.md) · [Araştırma makalesi](PAPER.tr.md)
 
 Bir mesajı LLM'e göndermeden önce kendi örneklerinle karşılaştır. Kütüphane Python 3.10 ve üzeriyle çevrimdışı çalışır. API anahtarı, model indirme veya ek çalışma zamanı bağımlılığı gerektirmez.
 
 **Deneyseldir.** Metin benzerliği tek başına kullanıcı yetkisini veya niyetini belirleyemez. Araştırmadaki eğitilmiş saldırı dedektörü bu pakette bulunmuyor.
+
+[Bir guardrail çağrısını ne zaman atlayabiliriz?](PAPER.tr.md) Araştırma raporu beş sistemde hız, karar farkları ve kural değişikliklerini inceliyor. Hızlandırma prototipleri bu pakete dahil değil.
 
 ## Kurulum
 

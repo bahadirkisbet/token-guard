@@ -1,0 +1,9 @@
+panel,threshold,n,auto,errors
+outside,-1,5458,2750,129
+outside,0.5727,5458,1330,29
+outside,0.7914,5458,280,2
+outside,0.9502,5458,22,0
+inside,-1,2965,2361,19
+inside,0.5727,2965,2148,16
+inside,0.7914,2965,1218,4
+inside,0.9502,2965,238,1
